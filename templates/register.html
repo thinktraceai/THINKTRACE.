@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THINKTRACE - Register</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f5e8ff, #e0f7f4, #fff0df);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 35px 32px;
+            border-radius: 22px;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(80, 50, 100, 0.15);
+        }
+
+        .brand-logo {
+            width: 180px;
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        h2 {
+            color: #302747;
+            margin-bottom: 24px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #e1d9eb;
+            border-radius: 10px;
+            background: #faf8ff;
+            color: #333;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #9565d4;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 18px;
+            background: linear-gradient(90deg, #8956cf, #d45ca8);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .message {
+            color: #d04444;
+            background: #fff0f0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .login-text {
+            color: #666;
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        a {
+            color: #8050c4;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .brand-logo {
+                width: 150px;
+                height: 150px;
+            }
+
+            .container {
+                padding: 30px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <img
+        src="{{ url_for('static', filename='thinktrace_logo.png') }}"
+        alt="THINKTRACE Logo"
+        class="brand-logo"
+    >
+
+    <p class="tagline">
+        Smart Programming Logic Analyzer
+    </p>
+
+    <h2>Student Registration</h2>
+
+    {% if error %}
+        <p class="message">{{ error }}</p>
+    {% endif %}
+
+ <form method="POST">
+
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token() }}"
+    >
+
+    <input
+        type="text"
+        name="username"
+        placeholder="Enter Username"
+        required
+    >
+
+    <input
+        type="email"
+        name="email"
+        placeholder="Enter Email"
+        required
+    >
+
+    <input
+        type="password"
+        name="password"
+        placeholder="Create Password (minimum 8 characters)"
+        minlength="8"
+        required
+    >
+
+    <button type="submit">
+        Create Account
+    </button>
+
+</form>
+
+    <p class="login-text">
+        Already have an account?
+    </p>
+
+    <a href="/login">
+        Login Here
+    </a>
+
+</div>
+
+</body>
+</html>

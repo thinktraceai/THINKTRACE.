@@ -1,0 +1,7 @@
+_pycache_/
+*.py[cod]
+venv/
+.venv/
+.env
+thinktrace.db
+instance/

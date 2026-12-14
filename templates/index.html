@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>THINKTRACE | Student Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg: #111326;
+            --panel: #1c1e38;
+            --panel2: #252846;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+            --teal: #2dd4bf;
+            --orange: #fb923c;
+            --text: #f8fafc;
+            --muted: #b7bad1;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, #34235c, transparent 35%),
+                radial-gradient(circle at bottom right, #164e63, transparent 35%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        .header {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 30px;
+            border-radius: 22px;
+            background: linear-gradient(120deg, #6d28d9, #9333ea, #db2777);
+            box-shadow: 0 12px 35px #0005;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .header-logo {
+            width: 145px;
+            height: 145px;
+            object-fit: contain;
+            background: white;
+            border-radius: 18px;
+            padding: 5px;
+            flex-shrink: 0;
+        }
+
+        .header-content h1 {
+            margin: 0;
+            font-size: 38px;
+            letter-spacing: 2px;
+        }
+
+        .header-content p {
+            color: #fce7f3;
+            margin-bottom: 0;
+        }
+
+        .welcome {
+            color: #ffffff;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .navbar {
+            max-width: 1100px;
+            margin: 22px auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .navbar a {
+            padding: 12px 18px;
+            border-radius: 12px;
+            color: white;
+            background: #292b49;
+            text-decoration: none;
+            transition: 0.25s;
+            border: 1px solid #ffffff15;
+        }
+
+        .navbar a:hover {
+            background: var(--purple);
+            color: #171329;
+            transform: translateY(-3px);
+        }
+
+        .container, .dashboard-card {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 28px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #20223f, #191b32);
+            border: 1px solid #ffffff12;
+            box-shadow: 0 12px 30px #0003;
+        }
+
+        h2 {
+            color: var(--purple);
+            margin-top: 0;
+        }
+
+        .section-subtitle { color: var(--muted); }
+
+        textarea {
+            width: 100%;
+            min-height: 220px;
+            resize: vertical;
+            padding: 18px;
+            margin-top: 15px;
+            background: #111326;
+            color: #d1fae5;
+            border: 2px solid #6551a5;
+            border-radius: 14px;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px #2dd4bf25;
+        }
+
+        button {
+            margin-top: 18px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(100deg, #8b5cf6, #ec4899);
+            color: white;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px #a855f755;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 22px;
+            background: #111326;
+            border-left: 5px solid var(--teal);
+            border-radius: 14px;
+            text-align: left;
+            overflow: hidden;
+        }
+
+        .result h3 { color: var(--teal); }
+
+        .result pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #e2e8f0;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            max-width: 1100px;
+            margin: 25px auto;
+        }
+
+        .stat-card {
+            padding: 25px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #312e81, #6d28d9);
+            box-shadow: 0 10px 25px #0003;
+        }
+
+        .stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #115e59, #0f766e);
+        }
+
+        .stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #9a3412, #ea580c);
+        }
+
+        .stat-card h3 {
+            font-size: 15px;
+            color: #ffffffcc;
+        }
+
+        .stats-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .info-card {
+            background: #292b49;
+            padding: 20px;
+            margin: 16px 0;
+            border-radius: 14px;
+            border-left: 4px solid var(--pink);
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        .info-card h3 { color: var(--pink); }
+
+        .small-text {
+            color: var(--muted);
+            font-size: 13px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .chart-box {
+            padding: 22px;
+            border-radius: 16px;
+            background: #111326;
+            min-height: 250px;
+        }
+
+        .section-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: var(--teal);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .section-link:hover { color: var(--pink); }
+
+        .empty-message {
+            padding: 20px;
+            border-radius: 12px;
+            background: #292b49;
+            color: var(--muted);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--muted);
+        }
+
+        @media(max-width: 600px) {
+            body { padding: 10px; }
+
+            .header {
+                padding: 20px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-logo {
+                width: 120px;
+                height: 120px;
+            }
+
+            .header-content h1 { font-size: 29px; }
+
+            .container, .dashboard-card { padding: 18px; }
+
+            .navbar a {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+
+    <img
+        src="{{ url_for('static', filename='thinktrace_logo.png') }}"
+        alt="THINKTRACE Logo"
+        class="header-logo"
+    >
+
+    <div class="header-content">
+
+        <h1>THINKTRACE</h1>
+
+        <p>Smart Programming Logic Analyzer</p>
+
+        <p>Understand mistakes. Improve your programming logic.</p>
+
+        <p class="welcome">
+            Welcome, {{ session.get('username', 'Student') }}!
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- NAVIGATION -->
+
+<div class="navbar">
+
+    <a href="/">Home</a>
+    <a href="#analyzer">Analyze Code</a>
+    <a href="/history">History</a>
+    <a href="#learning-map">Learning Map</a>
+    <a href="#progress">Student Progress</a>
+    <a href="/logout">Logout</a>
+
+</div>
+
+
+<!-- CODE ANALYZER -->
+
+<div class="container" id="analyzer">
+
+    <h2>💻 Code Analyzer</h2>
+
+    <p class="section-subtitle">
+        Enter your C program and review its common programming mistakes.
+    </p>
+
+    <form method="POST">
+
+        <!-- CSRF SECURITY TOKEN -->
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <textarea
+            name="code"
+            placeholder="Paste your C program here..."
+            required
+        ></textarea>
+
+        <br>
+
+        <button type="submit">
+            Analyze My Code →
+        </button>
+
+    </form>
+
+    {% if result %}
+
+    <div class="result">
+
+        <h3>📋 Analysis Result</h3>
+
+        <pre>{{ result }}</pre>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- DASHBOARD STATISTICS -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+
+        <h3>📚 Total Programs Analyzed</h3>
+
+        <div class="stats-number">
+            {{ total_analyses }}
+        </div>
+
+    </div>
+
+    <div class="stat-card">
+
+        <h3>🧩 Different Mistake Types</h3>
+
+        <div class="stats-number">
+            {{ mistake_counts | length }}
+        </div>
+
+    </div>
+
+    <div class="stat-card">
+
+        <h3>📈 Learning Activity</h3>
+
+        <div class="stats-number">
+            {{ mistake_counts.values() | sum }}
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RECENT HISTORY -->
+
+<div class="dashboard-card">
+
+    <h2>🕘 Recent Analysis History</h2>
+
+    {% if recent_records %}
+
+        {% for record in recent_records %}
+
+        <div class="info-card">
+
+            <h3>Program #{{ record.id }}</h3>
+
+            <p class="small-text">
+                Date: {{ record.created_at }}
+            </p>
+
+            <p><strong>Submitted Code:</strong></p>
+
+            <pre class="small-text">{{ record.code }}</pre>
+
+            <p><strong>Analysis Result:</strong></p>
+
+            <pre class="small-text">{{ record.mistakes }}</pre>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-message">
+            No analysis history available yet.
+        </div>
+
+    {% endif %}
+
+    <a class="section-link" href="/history">
+        View All History →
+    </a>
+
+</div>
+
+
+<!-- LEARNING MAP -->
+
+<div class="dashboard-card" id="learning-map">
+
+    <h2>🗺️ Personal Learning Map</h2>
+
+    {% if mistake_counts %}
+
+        {% for mistake, count in mistake_counts.items() %}
+
+        <div class="info-card">
+
+            <h3>{{ mistake }}</h3>
+
+            <div class="stats-number">
+                {{ count }} Times
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-message">
+            No mistakes recorded yet. Analyze your first C program!
+        </div>
+
+    {% endif %}
+
+    <a class="section-link" href="/learning-map">
+        View Detailed Learning Map →
+    </a>
+
+</div>
+
+
+<!-- PROGRESS CHART -->
+
+<div class="dashboard-card" id="progress">
+
+    <h2>📊 Student Progress Chart</h2>
+
+    {% if mistake_counts %}
+
+    <div class="chart-box">
+
+        <canvas
+            id="progressChart"
+            data-labels='{{ mistake_counts.keys() | list | tojson }}'
+            data-values='{{ mistake_counts.values() | list | tojson }}'
+        ></canvas>
+
+    </div>
+
+    {% else %}
+
+        <div class="empty-message">
+            Analyze some C programs to see your progress chart.
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- FOOTER -->
+
+<div class="footer">
+
+    <p>THINKTRACE | Smart Programming Logic Analyzer</p>
+
+    <p>Learn from mistakes. Build better logic.</p>
+
+</div>
+
+
+<!-- CHART SCRIPT -->
+
+<script>
+
+const chartCanvas = document.getElementById("progressChart");
+
+if (chartCanvas && typeof Chart !== "undefined") {
+
+    const labels = JSON.parse(chartCanvas.dataset.labels);
+
+    const values = JSON.parse(chartCanvas.dataset.values);
+
+    new Chart(chartCanvas, {
+
+        type: "bar",
+
+        data: {
+
+            labels: labels,
+
+            datasets: [{
+
+                label: "Mistakes Count",
+
+                data: values,
+
+                backgroundColor: [
+                    "#a78bfa",
+                    "#f472b6",
+                    "#2dd4bf",
+                    "#fb923c",
+                    "#60a5fa",
+                    "#facc15"
+                ],
+
+                borderRadius: 8
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            plugins: {
+
+                legend: {
+
+                    labels: {
+                        color: "#ffffff"
+                    }
+
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+                        stepSize: 1,
+                        color: "#ffffff"
+                    },
+
+                    grid: {
+                        color: "#ffffff15"
+                    }
+
+                },
+
+                x: {
+
+                    ticks: {
+                        color: "#ffffff"
+                    },
+
+                    grid: {
+                        display: false
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
